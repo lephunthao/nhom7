@@ -1,0 +1,8 @@
+ma_loi,ten_loi,ma_tram_phat_sinh,muc_do,huong_xu_ly
+L-01,Tấm sóng bong lớp,T1,nặng,hủy
+L-02,Tấm cong vênh,T1,nhẹ,ép phẳng
+L-03,"In nhòe, lệch màu",T2,nhẹ,in lại hoặc hạ loại
+L-04,Bế sai kích thước,T3,nặng,hủy
+L-05,Dán hở mép,T4,nhẹ,dán lại
+L-06,"Thùng lệch, không vuông",T4,nhẹ,dán lại
+L-07,"Kiện bó lỏng, sai số lượng",T5,nhẹ,bó lại
