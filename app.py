@@ -4,10 +4,10 @@ import streamlit as st
 from services import kpi
 from ui import sidebar
 
-st.set_page_config(page_title="MES giả định", layout="wide")
+st.set_page_config(page_title="MES – Quản lý sản xuất thùng carton sóng", layout="wide")
 sidebar()
-st.title("Phần mềm MES giả định: xưởng gia công trục bậc 5 công đoạn")
-st.caption("Học phần ME6182. Chọn vai trò ở thanh bên, sau đó mở trang chức năng.")
+st.title("MES – Quản lý sản xuất thùng carton sóng")
+st.caption("Hệ thống quản lý sản xuất bao bì carton sóng gồm 5 công đoạn. Chọn vai trò ở thanh bên, sau đó mở trang chức năng.")
 try:
     k = kpi.kpi_summary()
     c1, c2, c3 = st.columns(3)
