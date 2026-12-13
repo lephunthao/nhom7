@@ -13,10 +13,34 @@ def order_results():
 def kpi_summary():
     """Các chỉ số tổng hợp cho dashboard."""
     # TODO Buổi 5: viết hàm kpi_summary theo danh mục hàm (Bước 5, mục 4).
-    raise NotImplementedError("TODO Buổi 5: kpi_summary")
+    by_status = dict(query_df("SELECT trang_thai, COUNT(*) n FROM lenh_san_xuat GROUP BY trang_thai").values)
+    prod = fetch_one("SELECT COALESCE(SUM(so_luong_dat),0) dat, COALESCE(SUM(so_luong_loi),0) loi"
+                     " FROM nhat_ky_cong_doan WHERE ma_tram = (SELECT ma_tram FROM tram"
+                     " ORDER BY thu_tu_tren_day_chuyen DESC LIMIT 1)")      # đầu ra trạm cuối
+    all_loi = fetch_one("SELECT COALESCE(SUM(so_luong_loi),0) loi,"
+                        " COALESCE(SUM(so_luong_dat+so_luong_loi),0) tong"
+                        " FROM nhat_ky_cong_doan WHERE thoi_diem_ket_thuc IS NOT NULL")
+    res = order_results()
+    return {
+        "lenh_theo_trang_thai": by_status,
+        "thanh_pham_dat": int(prod["dat"]),
+        "ty_le_loi": round(all_loi["loi"] / all_loi["tong"], 4) if all_loi["tong"] else 0.0,
+        "ty_le_dung_han": round(float(res.dung_han.mean()), 4) if not res.empty else None,
+        "lead_time_tb_phut": round(float(res.lead_time_phut.mean()), 1) if not res.empty else None,
+    }
+
 
 
 def export_erp_report(path):
     """Xuất báo cáo sản lượng, tiêu hao về ERP giả lập (CSV UTF-8)."""
     # TODO Buổi 5: viết hàm export_erp_report theo danh mục hàm (Bước 5, mục 4).
-    raise NotImplementedError("TODO Buổi 5: export_erp_report")
+    df = order_results()
+    use = query_df("""SELECT g.ma_lsx, l.ma_vat_tu, SUM(g.so_luong) AS tieu_hao FROM giao_dich_kho g
+                      JOIN lo_vat_tu l ON l.ma_lo = g.ma_lo WHERE g.loai = 'xuất'
+                      GROUP BY g.ma_lsx, l.ma_vat_tu""")
+    if not df.empty:
+        df = df.merge(use.pivot(index="ma_lsx", columns="ma_vat_tu", values="tieu_hao").reset_index(),
+                      how="left")                     # mỗi vật tư thành một cột
+    df.to_csv(path, index=False, encoding="utf-8")
+    return df
+
