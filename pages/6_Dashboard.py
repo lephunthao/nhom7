@@ -210,3 +210,5 @@ if st.button(
                 file_name="bao_cao_erp.csv",
                 mime="text/csv"
             )
+                mime="text/csv"
+            )
