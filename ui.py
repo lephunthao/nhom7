@@ -1,6 +1,6 @@
 """Thành phần giao diện dùng chung: chọn vai trò, kiểm tra quyền, khởi tạo CSDL."""
 import os
-
+from streamlit.testing.v1 import AppTest
 import streamlit as st
 
 from db import database as db
@@ -41,3 +41,20 @@ def show_error(fn, *args, **kwargs):
         st.error(str(e))
     except Exception as e:  # lỗi CSDL, khóa ngoại...
         st.error(f"Lỗi dữ liệu: {e}")
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+def test_page_dieu_do_chan_phat_lenh_som(db):
+    at = AppTest.from_file(os.path.join(ROOT, "pages", "2_Dieu_do.py"), default_timeout=60)
+    at.session_state["vai_tro"] = "Kế hoạch viên"
+    at.run()
+    at.button[0].click().run()                                    # tạo lệnh cho 8 đơn
+    [b for b in at.button if b.label == "Lưu lịch"][0].click().run()
+    [b for b in at.button if b.label == "Phát lệnh"][0].click().run()
+    assert "Còn 5 trạm chưa phân công công nhân" in [e.value for e in at.error]
+
+def test_vai_tro_sai_bi_chan(db):
+    at = AppTest.from_file(os.path.join(ROOT, "pages", "1_Du_lieu_nen.py"), default_timeout=60)
+    at.session_state["vai_tro"] = "Công nhân vận hành"
+    at.run()
+    assert at.warning and "Quản trị hệ thống" in at.warning[0].value

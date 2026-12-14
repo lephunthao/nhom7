@@ -1,5 +1,9 @@
 import streamlit as st
+import os
+import plotly.express as px
 
+from db.database import BASE_DIR
+from services import equipment as E, kpi as K, quality as Q
 from ui import require_role, show_error  # noqa: F401
 
 st.set_page_config(page_title="Dashboard", layout="wide")
@@ -13,9 +17,7 @@ st.title("M7 Dashboard KPI")
 # Gọi hàm nghiệp vụ qua show_error(...) để lỗi quy tắc hiện thành thông báo.
 
 st.info("Trang đang xây dựng (Buổi 5).")
-st.set_page_config(page_title="Dashboard", layout="wide")
-require_role("Quản đốc")
-st.title("M7 Dashboard KPI")
+
 
 k = K.kpi_summary()
 c = st.columns(4)                                       # 4 thẻ chỉ số trên một hàng
@@ -31,3 +33,12 @@ if tu:
     st.subheader("OEE theo trạm")
     st.plotly_chart(px.bar(E.oee_all(tu, den), x="ma_tram", y="OEE", range_y=[0, 1]),
                     width="stretch")
+st.subheader("Tỷ lệ lỗi theo trạm")
+st.dataframe(Q.defect_rate_by_station(), width="stretch", hide_index=True)
+st.subheader("Kết quả từng lệnh")
+res = K.order_results()
+st.dataframe(res, width="stretch", hide_index=True)
+if st.button("Xuất báo cáo về ERP (CSV)"):
+    path = os.path.join(BASE_DIR, "data", "bao_cao_erp.csv")
+    K.export_erp_report(path)
+    st.success(f"Đã lưu {path}")
