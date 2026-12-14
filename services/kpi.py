@@ -7,8 +7,17 @@ from services.common import minutes_between, to_dt
 def order_results():
     """Mỗi lệnh đã xong: thời điểm bắt đầu T1, kết thúc T5, lead time, đúng hạn hay không."""
     # TODO Buổi 5: viết hàm order_results theo danh mục hàm (Bước 5, mục 4).
-    raise NotImplementedError("TODO Buổi 5: order_results")
-
+    df = query_df("""SELECT l.ma_lsx, l.ma_dh, d.ma_kh, l.ma_san_pham, l.so_luong_ke_hoach, l.so_luong_dat,
+                     l.so_luong_loi, d.ngay_giao,
+                     (SELECT MIN(thoi_diem_bat_dau) FROM nhat_ky_cong_doan n WHERE n.ma_lsx = l.ma_lsx) AS bat_dau,
+                     (SELECT MAX(thoi_diem_ket_thuc) FROM nhat_ky_cong_doan n WHERE n.ma_lsx = l.ma_lsx) AS ket_thuc
+                     FROM lenh_san_xuat l JOIN don_hang d ON d.ma_dh = l.ma_dh
+                     WHERE l.trang_thai IN (?, ?)""", (P.HOAN_THANH, P.DA_DONG))
+    if df.empty:
+        return df
+    df["lead_time_phut"] = [round(minutes_between(a, b), 1) for a, b in zip(df.bat_dau, df.ket_thuc)]
+    df["dung_han"] = [to_dt(k) <= to_dt(g).replace(hour=22) for k, g in zip(df.ket_thuc, df.ngay_giao)]
+    return df
 
 def kpi_summary():
     """Các chỉ số tổng hợp cho dashboard."""
