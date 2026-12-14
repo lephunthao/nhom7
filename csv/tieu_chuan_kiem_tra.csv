@@ -1,0 +1,6 @@
+ma_san_pham,ma_tram,dac_tinh,gia_tri_danh_nghia,dung_sai_duoi,dung_sai_tren,don_vi,phuong_phap,tan_suat
+SP-001,T1,Độ bục tấm carton 3 lớp,7,0,3,kgf/cm²,Máy đo độ bục,mỗi lô
+SP-001,T2,Độ lệch màu in,0,0,2,ΔE,Máy đo màu,1/200 thùng
+SP-001,T3,Sai lệch kích thước bế,0,-2,2,mm,Thước,1/200 thùng
+SP-001,T4,Độ vuông góc thùng sau dán,0,-3,3,mm,Ê ke,1/200 thùng
+SP-001,T5,Số thùng/kiện,25,0,0,thùng,Đếm,mỗi kiện
